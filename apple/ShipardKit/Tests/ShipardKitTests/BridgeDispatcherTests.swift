@@ -7,9 +7,13 @@ enum TestEnvironment {
     static let mac = AppEnvironment(
         version: AppVersion(version: "0.1.0", build: "1"),
         platform: .macos,
-        osVersion: "26.1",
-        preferredKeyStorage: .secureEnclave
+        osVersion: "26.1"
     )
+
+    /// Služba zařízení s identitami v paměti a softwarovými klíči.
+    static func devices(store: any IdentityStore = InMemoryIdentityStore()) -> DeviceService {
+        DeviceService(store: store, keys: SoftwareKeyFactory(), client: FakeDeviceServer.client())
+    }
 }
 
 extension BridgeCallContext {
@@ -34,7 +38,7 @@ extension BridgeResponse {
 
 @Suite("Dispečer mostu")
 struct BridgeDispatcherTests {
-    private let dispatcher = BridgeDispatcher(environment: TestEnvironment.mac)
+    private let dispatcher = BridgeDispatcher(environment: TestEnvironment.mac, devices: TestEnvironment.devices())
     private let policy = TestHostings.debug("http://10.0.0.5/")
     private let hostingPage = BridgeCallContext.page("https://firma.shpd.dev/app/")
 
@@ -52,10 +56,11 @@ struct BridgeDispatcherTests {
         #expect(info?["platform"] == "macos")
         #expect(info?["osVersion"] == "26.1")
         #expect(info?["dataSource"] == "https://firma.shpd.dev/api/v1")
-        #expect(info?["keyStorage"] == "secureEnclave")
+        #expect(UUID(uuidString: info?["deviceId"]?.stringValue ?? "") != nil)
+        #expect(info?["keyStorage"] == "keychain")
         #expect(info?["mode"] == "unregistered")
         #expect(info?["profile"] == .null)
-        #expect(info?["capabilities"]?.arrayValue != nil)
+        #expect(info?["capabilities"] == ["device"])
     }
 
     @Test("info má všechna pole kontraktu §3.1")
@@ -73,6 +78,7 @@ struct BridgeDispatcherTests {
         #expect(info?["dataSource"] == .null)
         #expect(info?["deviceId"] == .null)
         #expect(info?["mode"] == "unregistered")
+        #expect(info?["keyStorage"] == "keychain")
         #expect(info?["capabilities"] == [])
     }
 

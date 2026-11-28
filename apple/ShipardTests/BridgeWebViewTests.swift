@@ -12,13 +12,21 @@ import WebKit
 @Suite("Most ve WKWebView")
 struct BridgeWebViewTests {
     private let app: AppModel
+    private let identities: InMemoryIdentityStore
     private let defaults: UserDefaults
     private let suite: String
 
     init() {
         suite = "app.shipard.client.tests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suite)!
-        app = AppModel(defaults: defaults, dataStore: .nonPersistent())
+        // Identity v paměti a softwarové klíče: testy nesahají na Keychain ani na síť.
+        identities = InMemoryIdentityStore()
+        let devices = DeviceService(
+            store: identities,
+            keys: SoftwareKeyFactory(),
+            client: DeviceClient(appVersion: "0.0.0-test")
+        )
+        app = AppModel(defaults: defaults, dataStore: .nonPersistent(), devices: devices)
         // Vývojové sestavení: ruční adresa vývojového serveru.
         _ = app.addManualAddress("http://10.0.0.5/")
     }
@@ -130,6 +138,10 @@ struct BridgeWebViewTests {
         #expect(info["dataSource"] as? String == "https://firma.shpd.dev/api/v1")
         #expect(info["mode"] as? String == "unregistered")
         #expect(info["profile"] is NSNull)
+        #expect(info["capabilities"] as? [String] == ["device"])
+        // Identita vzniká při prvním `info` ve zdroji dat (#177 D39).
+        #expect(info["deviceId"] as? String == identities.identity(for: "https://firma.shpd.dev/api/v1")?.deviceId)
+        #expect(info["deviceId"] is String)
 
         // O aplikaci a `info.app` ukazují totéž (#177 U50).
         let version = try #require(info["app"] as? [String: Any])
@@ -201,6 +213,61 @@ struct BridgeWebViewTests {
         for call in ["call('info', undefined)", "call('info', null)", "call('info', {})"] {
             #expect(try await callBridge(call, in: webView)["resolved"] as? Bool == true, "\(call)")
         }
+    }
+
+    // MARK: - Zařízení
+
+    @Test("device.register podepíše výzvu klíčem zařízení")
+    func deviceRegister() async throws {
+        defer { cleanUp() }
+        let webView = try await loadPage("https://firma.shpd.dev/app/")
+        let script = """
+            const info = await window.shipardNative.call('info');
+            const signed = await window.shipardNative.call('device.register', { challenge: 'p3mX0uJ8m1nq2Yb7c5VtR9kLwZ4aQeH6sD0fGiNoPxE' });
+            return { info: info, signed: signed };
+            """
+        let result = try #require(try await run(script, in: webView) as? [String: Any])
+        let info = try #require(result["info"] as? [String: Any])
+        let signed = try #require(result["signed"] as? [String: Any])
+
+        #expect(signed["algorithm"] as? String == "ES256")
+        #expect(signed["deviceId"] as? String == info["deviceId"] as? String)
+        #expect(DeviceSigner.verify(
+            signature: signed["signature"] as? String ?? "",
+            publicKey: signed["publicKey"] as? String ?? "",
+            purpose: .register,
+            deviceId: signed["deviceId"] as? String ?? "",
+            challenge: "p3mX0uJ8m1nq2Yb7c5VtR9kLwZ4aQeH6sD0fGiNoPxE"
+        ))
+    }
+
+    @Test("device.register bez výzvy je INVALID_PARAMS")
+    func deviceRegisterInvalidParams() async throws {
+        defer { cleanUp() }
+        let webView = try await loadPage("https://firma.shpd.dev/app/")
+        for call in ["call('device.register')", "call('device.register', {})", "call('device.register', { challenge: '' })"] {
+            let outcome = try await callBridge(call, in: webView)
+            #expect((outcome["error"] as? [String: Any])?["code"] as? String == "INVALID_PARAMS", "\(call)")
+        }
+    }
+
+    @Test("device.sync bez registrace je NOT_REGISTERED")
+    func deviceSyncNotRegistered() async throws {
+        defer { cleanUp() }
+        let webView = try await loadPage("https://firma.shpd.dev/app/")
+        let outcome = try await callBridge("call('device.sync')", in: webView)
+        #expect((outcome["error"] as? [String: Any])?["code"] as? String == "NOT_REGISTERED")
+    }
+
+    @Test("metody device.* mimo zdroj dat jsou NOT_SUPPORTED")
+    func deviceOutsideDataSource() async throws {
+        defer { cleanUp() }
+        let webView = try await loadPage("http://10.0.0.5/_dev/bridge")
+        for call in ["call('device.register', { challenge: 'x' })", "call('device.sync')"] {
+            let outcome = try await callBridge(call, in: webView)
+            #expect((outcome["error"] as? [String: Any])?["code"] as? String == "NOT_SUPPORTED", "\(call)")
+        }
+        #expect(identities.dataSources().isEmpty)
     }
 
     // MARK: - Kontrola původu

@@ -20,10 +20,12 @@ public struct BridgeCallContext: Equatable, Sendable {
 /// volání, výstup obálka odpovědi. Nezávisí na WebKitu — testuje se `swift test`.
 public final class BridgeDispatcher: Sendable {
     private let environment: AppEnvironment
+    private let devices: DeviceService
     private let logger = Logger(subsystem: "app.shipard.client", category: "bridge")
 
-    public init(environment: AppEnvironment) {
+    public init(environment: AppEnvironment, devices: DeviceService) {
         self.environment = environment
+        self.devices = devices
     }
 
     /// - Parameters:
@@ -76,18 +78,44 @@ public final class BridgeDispatcher: Sendable {
             return DataSourceAddress.resolve(pageURL: url, policy: policy)
         }
 
-        _ = params
         switch method {
         case .info:
-            return info(dataSource: dataSource)
+            return await info(dataSource: dataSource)
+
+        case .deviceRegister:
+            let dataSource = try requireDataSource(dataSource, for: name)
+            guard let challenge = params["challenge"]?.stringValue, !challenge.isEmpty else {
+                throw BridgeError(.invalidParams, "challenge must be a non-empty string")
+            }
+            let registration = try await devices.register(challenge: challenge, dataSource: dataSource)
+            return [
+                "deviceId": .string(registration.deviceId),
+                "algorithm": .string(DeviceSigner.algorithm),
+                "publicKey": .string(registration.publicKey),
+                "signature": .string(registration.signature),
+            ]
+
+        case .deviceSync:
+            let dataSource = try requireDataSource(dataSource, for: name)
+            try await devices.sync(dataSource: dataSource)
+            return await info(dataSource: dataSource)
+
         default:
             throw BridgeError(.notSupported, "This version of the app does not offer \(name)")
         }
     }
 
-    /// `info` (§3.1).
-    private func info(dataSource: String?) -> JSONValue {
-        [
+    /// Metody `device.*` mimo zdroj dat nejsou (kontrakt §1).
+    private func requireDataSource(_ dataSource: String?, for method: String) throws -> String {
+        guard let dataSource else {
+            throw BridgeError(.notSupported, "\(method) is not available outside a data source")
+        }
+        return dataSource
+    }
+
+    /// `info` (§3.1). Mimo zdroj dat bez identity, `unregistered` a bez capabilities.
+    private func info(dataSource: String?) async -> JSONValue {
+        var info: [String: JSONValue] = [
             "apiVersion": .number(Double(BridgeContract.apiVersion)),
             "app": [
                 "version": .string(environment.version.version),
@@ -95,12 +123,22 @@ public final class BridgeDispatcher: Sendable {
             ],
             "platform": .string(environment.platform.rawValue),
             "osVersion": .string(environment.osVersion),
-            "dataSource": dataSource.map(JSONValue.string) ?? .null,
+            "dataSource": .null,
             "deviceId": .null,
-            "keyStorage": .string(environment.preferredKeyStorage.rawValue),
+            "keyStorage": .string(devices.preferredKeyStorage.rawValue),
             "mode": .string(DeviceMode.unregistered.rawValue),
+            // Profily přinese task 6 — do té doby `null` i v režimu `shared`.
             "profile": .null,
             "capabilities": [],
         ]
+        if let dataSource {
+            let state = await devices.state(for: dataSource)
+            info["dataSource"] = .string(dataSource)
+            info["deviceId"] = .string(state.deviceId)
+            info["keyStorage"] = .string(state.keyStorage.rawValue)
+            info["mode"] = .string(state.mode.rawValue)
+            info["capabilities"] = [.string(BridgeCapability.device.rawValue)]
+        }
+        return .object(info)
     }
 }

@@ -22,7 +22,7 @@ public enum BridgeMethod: String, CaseIterable, Sendable {
 
     /// Co tato verze aplikace umí. Ostatní metody kontraktu zná, ale nenabízí
     /// (`NOT_SUPPORTED`); cokoli mimo kontrakt je `UNKNOWN_METHOD`.
-    public static let implemented: Set<BridgeMethod> = [.info]
+    public static let implemented: Set<BridgeMethod> = [.info, .deviceRegister, .deviceSync]
 }
 
 /// Capabilities (§2.5), které aplikace umí nabídnout.

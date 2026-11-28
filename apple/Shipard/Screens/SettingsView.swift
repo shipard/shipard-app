@@ -25,6 +25,7 @@ struct SettingsView: View {
 
             #if DEBUG
             ManualAddressesSection(openAddress: openAddress)
+            DeviceIdentitiesSection()
             #endif
         }
         .formStyle(.grouped)
@@ -97,6 +98,67 @@ private struct ManualAddressesSection: View {
         case .unsupportedScheme: "Adresa musí začínat http:// nebo https://."
         case .credentialsNotAllowed: "Adresa nesmí obsahovat jméno ani heslo."
         case .insecureHost: "Přes http jde jen privátní adresa IPv4 nebo localhost; jinam použij https."
+        }
+    }
+}
+
+/// Přehled identit zařízení — pro každý zdroj dat adresa, `deviceId`, uložení
+/// klíče a režim. Nikdy klíče.
+private struct DeviceIdentitiesSection: View {
+    @Environment(AppModel.self) private var app
+    @State private var identities: [Row] = []
+
+    private struct Row: Identifiable {
+        let id: String
+        let deviceId: String
+        let keyStorage: String
+        let mode: String
+        let name: String?
+    }
+
+    var body: some View {
+        Section {
+            if identities.isEmpty {
+                Text("Žádná identita. Vzniká při prvním načtení stránky zdroje dat.")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(identities) { identity in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: identity.id)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(verbatim: identity.deviceId)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                    Text(verbatim: [identity.mode, identity.keyStorage, identity.name].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            HStack {
+                Text("Identity zařízení")
+                Spacer()
+                Button("Obnovit", systemImage: "arrow.clockwise") {
+                    Task { await load() }
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        identities = await app.devices.overview().map { entry in
+            Row(
+                id: entry.dataSource,
+                deviceId: entry.state.deviceId,
+                keyStorage: entry.state.hasKey ? entry.state.keyStorage.rawValue : "bez klíče",
+                mode: entry.state.mode.rawValue,
+                name: entry.name
+            )
         }
     }
 }

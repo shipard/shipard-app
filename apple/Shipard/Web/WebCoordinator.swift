@@ -74,6 +74,12 @@ extension WebCoordinator: WKNavigationDelegate {
         model?.loadFailure = nil
     }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let url = webView.url {
+            model?.app.pageLoaded(url)
+        }
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
         let error = error as NSError
         // Zrušená navigace a navigace, ze které se stalo stahování, chyba není.

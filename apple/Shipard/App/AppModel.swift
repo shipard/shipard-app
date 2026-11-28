@@ -29,6 +29,9 @@ final class AppModel {
     private(set) var manualAddresses: [ManualAddress] = []
     #endif
 
+    /// Identity zařízení a podepsaná volání serveru (#177 D39, U46).
+    @ObservationIgnored let devices: DeviceService
+
     /// Úložiště osobního profilu (#177 U47). Všechna okna sdílí jedno.
     @ObservationIgnored let dataStore: WKWebsiteDataStore
     /// Skripty a handlery zpráv sdílené všemi WebView.
@@ -44,10 +47,24 @@ final class AppModel {
         static let manualAddresses = "manualAddresses"
     }
 
-    /// - Parameter dataStore: jen pro testy; aplikace používá úložiště osobního profilu.
-    init(bundle: Bundle = .main, defaults: UserDefaults = .standard, dataStore: WKWebsiteDataStore? = nil) {
+    /// - Parameters:
+    ///   - dataStore: jen pro testy; aplikace používá úložiště osobního profilu.
+    ///   - devices: jen pro testy; aplikace drží identity v Keychainu a klíče
+    ///     v Secure Enclave.
+    init(
+        bundle: Bundle = .main,
+        defaults: UserDefaults = .standard,
+        dataStore: WKWebsiteDataStore? = nil,
+        devices: DeviceService? = nil
+    ) {
         self.defaults = defaults
-        self.version = AppVersion(bundle: bundle)
+        let version = AppVersion(bundle: bundle)
+        self.version = version
+        self.devices = devices ?? DeviceService(
+            store: KeychainIdentityStore(),
+            keys: SystemKeyFactory(),
+            client: DeviceClient(appVersion: version.version)
+        )
 
         // hostings.json je součást sestavení — chyba v něm je chyba sestavení.
         guard
@@ -98,7 +115,10 @@ final class AppModel {
 
     /// Handler zpráv a obálka `window.shipardNative` pro všechna WebView.
     private func installBridge() {
-        let dispatcher = BridgeDispatcher(environment: .current(version: version, platform: Self.platform))
+        let dispatcher = BridgeDispatcher(
+            environment: .current(version: version, platform: Self.platform),
+            devices: devices
+        )
         let handler = BridgeMessageHandler(dispatcher: dispatcher) { [weak self] in
             // Bez modelu aplikace není povolený žádný origin.
             self?.policy ?? OriginPolicy(hostings: [])
@@ -120,6 +140,15 @@ final class AppModel {
         contentController.addUserScript(
             WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)
         )
+    }
+
+    /// Hlavní rámec načetl stránku. Aplikace synchronizuje sama jednou po
+    /// startu — při prvním načtení stránky zdroje dat, pro který má klíč (U46).
+    func pageLoaded(_ url: URL) {
+        guard let dataSource = DataSourceAddress.resolve(pageURL: url, policy: policy) else { return }
+        Task { [devices] in
+            await devices.autoSyncIfNeeded(dataSource: dataSource)
+        }
     }
 
     // MARK: - WebView
