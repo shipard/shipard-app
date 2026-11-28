@@ -15,7 +15,7 @@ a rozhodnutí. Když se task a kód rozejdou, věř kódu.
 
 ## Stav
 
-Celkem 1 tasků: **částečně** 1.
+Celkem 2 tasků: **naplánováno** 1 · **částečně** 1.
 
 Zdroj pravdy je řádek `**Stav:**` v hlavičce každého tasku; tato
 tabulka je generovaná (`scripts/tasks-index.py`). Hotové tasky se
@@ -23,6 +23,7 @@ nevypisují — níže je jen to, co není dokončené.
 
 | Task | Stav | Poznámka |
 |------|------|----------|
+| `apple-keychain-signing.md` | naplánováno | oprava po ověření 5a (2026-11-28) |
 | `apple-phase1.md` | částečně | implementováno 2026-11-28 (6 commitů, `apple/scripts/test.sh` prochází); zbývá ruční ověření člověkem na Macu, iPadu a iPhonu (Hotovo když) a první běh CI po pushi |
 
 <!-- STAV:END -->
@@ -36,6 +37,7 @@ kontrakt `shipard:docs/native-bridge.md`.
 | Task | Č. | Co řeší |
 |------|----|---------|
 | `apple-phase1.md` | 5a | Kostra repa a aplikace: projekt a balíček `ShipardKit`, okno s `WKWebView` na portálu hostingu, navigace a stahování, most `window.shipardNative` s `info`, identita pro každý zdroj dat v Secure Enclave, `device.register` a `device.sync` s podepsanými voláními, fixtures podpisu WebCrypto ↔ CryptoKit, O aplikaci, testy a CI (#177 D34–D41, U44–U52) |
+| `apple-keychain-signing.md` | 5a | Oprava po ověření 5a: Keychain v podepsaném sestavení pro macOS (entitlements a vývojový profil jen se Teamem, `-allowProvisioningUpdates` v `scripts/test.sh`, přeskočené testy Keychainu se Teamem jako chyba, dokumentace podepisování ve vývoji) (#177 D39, U49) |
 
 ## Konvence navíc
 
