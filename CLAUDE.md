@@ -7,7 +7,7 @@ pracoviště s PINem. Design issue
 
 | Platforma | Adresář | Jazyk a UI | Stav |
 |---|---|---|---|
-| macOS, iPadOS, iOS | `apple/` | Swift 6, SwiftUI + `WKWebView`, minimum 26 | vzniká — `tasks/apple-phase1.md` |
+| macOS, iPadOS, iOS | `apple/` | Swift 6, SwiftUI + `WKWebView`, minimum 26 | most s `info`, `device.register` a `device.sync` (5a); tisk a periferie 5b, 5c |
 | Windows, Android | — | — | mimo verzi 1 |
 
 Komunikace, dokumentace a tasky česky; identifikátory v kódu anglicky —
@@ -48,26 +48,37 @@ Tady se kontrakt nekopíruje a nemění.
 | `docs/development.md` | Xcode, Team a podepisování, `Local.xcconfig`, zařízení, testy |
 | `docs/release.md` | podepisování, notarizace, aktualizace, App Store (task 8) |
 | `docs/troubleshooting.md` | když něco nejede |
+| `testing/README.md` | co je společné pro platformy — fixtures podpisu zařízení |
 | `tasks/README.md` | index tasků a konvence |
-
-Dokumenty v `docs/`, `apple/CLAUDE.md` a `testing/` vznikají v
-`tasks/apple-phase1.md`.
 
 ## Architektura
 
 ```
 apple/                  # macOS, iPadOS, iOS — viz apple/CLAUDE.md
-testing/                # společné pro platformy: fixtures kontraktu,
-                        #   falešná tiskárna, vzorové úlohy a bajty
+├── Shipard.xcodeproj   #   cíle Shipard a ShipardTests, složky synchronizované
+├── Shipard/            #   cíl aplikace (tenký): okna, WKWebView, nativní obrazovky
+├── ShipardTests/       #   most ve skutečném WKWebView, Keychain
+├── ShipardKit/         #   Swift package — veškerá logika: originy, most,
+│                       #     identita zařízení, podpis, klient serveru
+├── Config/             #   nastavení sestavení (xcconfig), verze
+└── scripts/test.sh     #   všechny testy + souhrn v apple/.build/test-summary.txt
+testing/                # společné pro platformy
+└── fixtures/devices/   #   fixtures podpisu WebCrypto ↔ CryptoKit
+                        #   (falešná tiskárna a vzorové úlohy přijdou s 5b)
 docs/                   # dokumentace repa (česky)
 tasks/                  # zadání pro Claude Code
 scripts/
 ├── tasks-index.py      # kopie z hlavního repa — souhrn stavů tasků
+├── check-sensitive.py  # kopie přizpůsobená repu — citlivé údaje ve staged souborech
 └── shipard-ref.sh      # mělký klon hlavního repa do .cache/shipard/
+.githooks/pre-commit    # check-sensitive + tasks-index --check
+.github/workflows/      # apple.yml — CI podle cest (apple/, testing/)
 ```
 
 Závislosti tečou jedním směrem: platforma → `testing/` (data) a kontrakt
-v hlavním repu. Platformy mezi sebou kód nesdílí.
+v hlavním repu. Platformy mezi sebou kód nesdílí. Uvnitř platformy Apple:
+cíl aplikace → `ShipardKit` (bez WebKitu a UI) → Foundation, CryptoKit,
+Security — viz `docs/architecture.md`.
 
 ## Klíčové konvence
 
@@ -101,10 +112,15 @@ Build a testy platformy jsou v `apple/CLAUDE.md`.
 
 ```bash
 scripts/shipard-ref.sh                  # mělký klon hlavního repa (kontrakt, vzory)
+git config core.hooksPath .githooks     # zapne pre-commit (jednou po klonu)
+apple/scripts/test.sh                   # testy platformy Apple; souhrn v apple/.build/test-summary.txt
 python3 scripts/tasks-index.py          # přegeneruje souhrn stavů tasků
 python3 scripts/tasks-index.py --check  # jen ověří
+python3 scripts/check-sensitive.py --all  # citlivé údaje v celém stromu
 ```
 
 ## Otevřené úkoly
 
-`tasks/README.md` — řada `apple-phase<N>` (#177 task 5a, 5b, 5c).
+`tasks/README.md` — řada `apple-phase<N>` (#177 task 5a, 5b, 5c). Task 5a
+je implementovaný; zbývá jeho ruční ověření člověkem (`tasks/apple-phase1.md`
+→ Hotovo když).

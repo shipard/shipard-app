@@ -7,7 +7,7 @@ v prohlížeči funguje dál; aplikace přidává to, co prohlížeč neumí.
 
 | Platforma | Adresář | Stav |
 |---|---|---|
-| macOS, iPadOS, iOS | `apple/` | ve vývoji |
+| macOS, iPadOS, iOS | `apple/` | ve vývoji — most a registrace zařízení (5a) |
 | Windows, Android | — | později |
 
 ## Podpora mostu podle platforem
@@ -20,8 +20,8 @@ ne touto tabulkou.
 
 | Metoda / událost | Capability | Apple |
 |---|---|---|
-| `info` | — | plánováno (5a) |
-| `device.register`, `device.sync` | `device` | plánováno (5a) |
+| `info` | — | ano |
+| `device.register`, `device.sync` | `device` | ano |
 | `device.enroll` | `device` | plánováno (task 6) |
 | `peripherals.list`, `shipard:peripheral` | `peripherals` | plánováno (5b) |
 | `print.submit` — `escpos` | `print.escpos` | plánováno (5b) |
@@ -33,7 +33,9 @@ ne touto tabulkou.
 ## Pro vývojáře
 
 - [`CLAUDE.md`](CLAUDE.md) — uspořádání repa, vztah ke kontraktu, konvence
-- [`docs/`](docs/) — architektura, vývoj, vydávání, troubleshooting
+- [`apple/CLAUDE.md`](apple/CLAUDE.md) — konvence platformy Apple, build a testy
+- [`docs/`](docs/README.md) — architektura, vývoj, vydávání, troubleshooting
+- [`testing/`](testing/README.md) — společné pro platformy: fixtures kontraktu
 - [`tasks/`](tasks/README.md) — zadání a jejich stav
 
 Licence MIT — viz [`LICENSE`](LICENSE).

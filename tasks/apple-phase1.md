@@ -1,6 +1,6 @@
 # Apple — fáze 1: kostra aplikace, most a identita zařízení (#177 task 5a)
 
-**Stav:** naplánováno — rozhodnutí D34–D41 a upřesnění U44–U52 schválená 2026-11-28
+**Stav:** částečně — implementováno 2026-11-28 (6 commitů, `apple/scripts/test.sh` prochází); zbývá ruční ověření člověkem na Macu, iPadu a iPhonu (Hotovo když) a první běh CI po pushi
 
 > Task pro Claude Code (6 commitů). Design: issue shipard#177. **První task
 > tohoto repa** — staví kostru podle `shipard:docs/services.md` §11a
@@ -411,7 +411,7 @@ Z adresy stránky volajícího hlavního rámce, stejně jako `config.js`:
 
 ## Hotovo když
 
-- [ ] `apple/scripts/test.sh` projde a zapíše souhrn; workflow CI existuje
+- [x] `apple/scripts/test.sh` projde a zapíše souhrn; workflow CI existuje
       (běh ověří až push)
 - [ ] (člověk) na Macu se aplikace otevře na portálu `home.shpd.dev`;
       odkaz mimo povolené originy otevře prohlížeč; nové okno z povoleného
@@ -428,11 +428,12 @@ Z adresy stránky volajícího hlavního rámce, stejně jako `config.js`:
 - [ ] (člověk) totéž na iPadu (`ipados`) a na iPhonu (`ios`, po
       `shipard:tasks/native-app-prep.md`) na skutečném zařízení;
       v simulátoru `keyStorage` `keychain`
-- [ ] O aplikaci ukazuje verzi a číslo sestavení shodné s `info.app`
-- [ ] `testing/fixtures/devices/` má obě fixtures a Swift test je ověří
-- [ ] checklist souladu `shipard:docs/services.md` §11a splněný kromě
-      vydání (tagy, podpisové klíče v GitHub environments — task 8)
-- [ ] dokumentace, `README.md`, `CLAUDE.md`, hlavička **Stav** a index
+- [x] O aplikaci ukazuje verzi a číslo sestavení shodné s `info.app`
+- [x] `testing/fixtures/devices/` má obě fixtures a Swift test je ověří
+- [x] checklist souladu `shipard:docs/services.md` §11a splněný kromě
+      vydání (tagy, podpisové klíče v GitHub environments — task 8);
+      falešná tiskárna v `testing/` přijde s tiskem (5b)
+- [x] dokumentace, `README.md`, `CLAUDE.md`, hlavička **Stav** a index
       tasků aktualizované
 
 ## Mimo tento task

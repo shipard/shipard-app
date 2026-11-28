@@ -6,6 +6,7 @@ import Foundation
 /// ji porovnává s `location.origin + API_BASE_URL` znak po znaku.
 public enum DataSourceAddress {
     /// ID zdroje dat jako první segment cesty — regulární výraz z `config.js`.
+    /// `Regex` není `Sendable`; hodnota je neměnná a jen se čte.
     nonisolated(unsafe) private static let idPrefix = /^\/([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\//
 
     /// - Returns: `nil` mimo zdroj dat: nepovolený origin, nebo ruční vývojový

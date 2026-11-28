@@ -37,7 +37,7 @@ public protocol IdentityStore: Sendable {
     func dataSources() throws -> [String]
 }
 
-/// Identity v paměti — testy.
+/// Identity v paměti — testy. `@unchecked Sendable`: stav chrání zámek.
 public final class InMemoryIdentityStore: IdentityStore, @unchecked Sendable {
     private let lock = NSLock()
     private var identities: [String: DeviceIdentity] = [:]

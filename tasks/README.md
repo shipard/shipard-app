@@ -15,7 +15,7 @@ a rozhodnutí. Když se task a kód rozejdou, věř kódu.
 
 ## Stav
 
-Celkem 1 tasků: **naplánováno** 1.
+Celkem 1 tasků: **částečně** 1.
 
 Zdroj pravdy je řádek `**Stav:**` v hlavičce každého tasku; tato
 tabulka je generovaná (`scripts/tasks-index.py`). Hotové tasky se
@@ -23,7 +23,7 @@ nevypisují — níže je jen to, co není dokončené.
 
 | Task | Stav | Poznámka |
 |------|------|----------|
-| `apple-phase1.md` | naplánováno | rozhodnutí D34–D41 a upřesnění U44–U52 schválená 2026-11-28 |
+| `apple-phase1.md` | částečně | implementováno 2026-11-28 (6 commitů, `apple/scripts/test.sh` prochází); zbývá ruční ověření člověkem na Macu, iPadu a iPhonu (Hotovo když) a první běh CI po pushi |
 
 <!-- STAV:END -->
 

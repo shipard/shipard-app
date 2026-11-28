@@ -9,6 +9,7 @@ import Foundation
 /// `shipard:modules/core/devices` — zařízení → stav → spotřeba výzvy → podpis.
 ///
 /// Každý test má vlastní server na vlastním hostu, takže testy běží souběžně.
+/// `@unchecked Sendable`: stav chrání zámek.
 final class FakeDeviceServer: @unchecked Sendable {
     struct Request: Equatable {
         let method: String
@@ -216,6 +217,8 @@ final class FakeDeviceServer: @unchecked Sendable {
 }
 
 /// `URLProtocol`, který požadavky předává falešnému serveru podle hostu.
+/// `@unchecked Sendable` a `nonisolated(unsafe)`: instanci řídí URLSession,
+/// sdílený seznam serverů chrání zámek.
 final class FakeServerProtocol: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var servers: [String: Weak] = [:]
