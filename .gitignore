@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode a SwiftPM
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+.swiftpm/
+*.xcresult
+
+# Osobní soubory stroje
+CLAUDE.local.md
+apple/Config/Local.xcconfig
+.claude/settings.local.json
+
+# Mělký klon hlavního repa (scripts/shipard-ref.sh)
+.cache/

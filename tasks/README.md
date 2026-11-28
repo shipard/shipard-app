@@ -1,0 +1,56 @@
+# Tasks — pracovní zadání pro Claude Code
+
+Zadání (PRD) pro implementaci v tomto repu. Každý soubor je samostatný
+úkol pro jednu Claude Code session. Konvence jsou stejné jako v hlavním
+repu — `shipard:tasks/README.md` → Konvence (hlavička se stavem,
+pojmenování, struktura PRD, citlivé údaje, otevřené otázky). Tady je jen
+to, co je jinak nebo navíc.
+
+Tasky se po dokončení **nemažou** — jsou historickým záznamem designu
+a rozhodnutí. Když se task a kód rozejdou, věř kódu.
+
+---
+
+<!-- STAV:BEGIN — generováno scripts/tasks-index.py, needituj ručně -->
+
+## Stav
+
+Celkem 1 tasků: **naplánováno** 1.
+
+Zdroj pravdy je řádek `**Stav:**` v hlavičce každého tasku; tato
+tabulka je generovaná (`scripts/tasks-index.py`). Hotové tasky se
+nevypisují — níže je jen to, co není dokončené.
+
+| Task | Stav | Poznámka |
+|------|------|----------|
+| `apple-phase1.md` | naplánováno | rozhodnutí D34–D41 a upřesnění U44–U52 schválená 2026-11-28 |
+
+<!-- STAV:END -->
+
+## Apple — macOS, iPadOS, iOS (#177 task 5)
+
+Aplikace pro platformy Apple v `apple/`. Design issue
+[#177](https://github.com/shipard/shipard/issues/177) v hlavním repu,
+kontrakt `shipard:docs/native-bridge.md`.
+
+| Task | Č. | Co řeší |
+|------|----|---------|
+| `apple-phase1.md` | 5a | Kostra repa a aplikace: projekt a balíček `ShipardKit`, okno s `WKWebView` na portálu hostingu, navigace a stahování, most `window.shipardNative` s `info`, identita pro každý zdroj dat v Secure Enclave, `device.register` a `device.sync` s podepsanými voláními, fixtures podpisu WebCrypto ↔ CryptoKit, O aplikaci, testy a CI (#177 D34–D41, U44–U52) |
+
+## Konvence navíc
+
+- **Pojmenování**: řady podle platformy `<platforma>-phase<N>.md`
+  (`apple-phase1.md`), jednorázové úkoly kebab-case s prefixem platformy
+  (`apple-…`); co platí pro všechny platformy, je bez prefixu.
+- **Číslování rozhodnutí** (`D`, `U`) pokračuje v design issue hlavního
+  repa (#177) — v tomto repu se nezakládá znovu.
+- **Odkazy do hlavního repa** prefixem `shipard:cesta`
+  (`shipard:docs/native-bridge.md`); lokálně v `.cache/shipard/`
+  (`scripts/shipard-ref.sh`).
+
+## Mapa projektů
+
+| `project_id` | Repo | Role |
+|---|---|---|
+| `shipard_app` | `shipard/shipard-app` | tento repozitář — nativní aplikace |
+| `shipard` | `shipard/shipard` | hlavní aplikace, kontrakt mostu, server zařízení a tisků |
