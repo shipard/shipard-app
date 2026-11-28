@@ -46,14 +46,48 @@ v cestě** (vlastní jméno mapované na zdroj dat) — aplikace tam zdroj dat
 nevidí (`dataSource: null`). Otevři zdroj dat adresou s ID:
 `http://<IP>/<ID>/app/`.
 
-## `device.register` vrací `INTERNAL_ERROR` (Keychain)
+## „No signing certificate … found“
 
-Zpráva „Device identity cannot be stored … Keychain error -34018“:
-sestavení **není podepsané Teamem**. Keychain chráněný daty se váže na
-identitu aplikace; ad-hoc sestavení pro macOS (čistý klon, CI) ji nemá.
+Sestavení s Teamem nenašlo certifikát **Apple Development** s privátním
+klíčem.
 
-- Doplň Team do `apple/Config/Local.xcconfig` a sestav znovu
+- Vytvoř ho: Xcode → Settings → Accounts → Manage Certificates → „+“ →
+  Apple Development. **Developer ID na vývoj nestačí.**
+- Z příkazové řádky ho smí založit `xcodebuild … -allowProvisioningUpdates`
+  (účet musí být přihlášený v Xcode); `apple/scripts/test.sh` přepínač
+  předává sám.
+- „No profiles for 'app.shipard.client' were found“ je totéž o krok dál:
+  chybí vývojový profil nebo Mac není registrovaný v týmu. Sestav
+  s `-allowProvisioningUpdates -allowProvisioningDeviceRegistration`,
+  nebo jednou Run z Xcode (`development.md` → S Teamem).
+- Bez Teamu (prázdný `DEVELOPMENT_TEAM`) se staví ad-hoc a certifikát
+  potřeba není.
+
+## Testy Keychainu se přeskakují / `device.register` na Macu vrací `INTERNAL_ERROR`
+
+Zpráva „Device identity cannot be stored … Keychain error -34018“
+(`errSecMissingEntitlement`). Keychain chráněný daty se váže na
+identifikátor aplikace a ten na macOS přichází jen z **vývojového
+profilu**. Sestavení ho nemá ve dvou případech:
+
+- **Bez Teamu** (ad-hoc; čistý klon, CI) — očekávané, testy Keychainu se
+  přeskočí. Doplň Team do `apple/Config/Local.xcconfig` a sestav znovu
   (`development.md` → S Teamem).
+- **S Teamem, ale bez profilu** — podpis certifikátem sám nestačí.
+  `test.sh` to hlásí jako chybu („přeskočen, i když je nastavený Team“)
+  a v souhrnu je `vývojový profil v aplikaci: ne`. Sestavení s Teamem má
+  nést `Shipard-Team.entitlements` (`keychain-access-groups`), kvůli
+  kterému automatické podepisování profil přibalí; když profil nejde
+  vytvořit, viz heslo výše.
+
+Kontrola sestavené aplikace — má mít `application-identifier`,
+`keychain-access-groups` a přibalený profil:
+
+```bash
+codesign -d --entitlements - <cesta>/Shipard.app
+ls <cesta>/Shipard.app/Contents/embedded.provisionprofile
+```
+
 - V simulátoru iOS Keychain funguje i bez Teamu.
 - `info` funguje i bez Keychainu — `deviceId` se drží po dobu běhu —
   takže chyba se ukáže až při registraci.
@@ -110,7 +144,8 @@ zůstávají v aplikaci.
 ## Testy
 
 - **`xcodebuild test` přeskočil testy Keychainu** — v ad-hoc sestavení pro
-  macOS je to správně. V simulátoru běží:
+  macOS je to správně; s Teamem je to chyba (heslo Testy Keychainu se
+  přeskakují výše). V simulátoru běží:
   `xcodebuild … -destination 'platform=iOS Simulator,name=iPhone 17' test`.
 - **`test.sh` skončil chybou** — souhrn je v
   `apple/.build/test-summary.txt`, úplné výstupy kroků

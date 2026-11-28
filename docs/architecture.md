@@ -270,7 +270,10 @@ nezná; panel Toto zařízení tak znovu nabídne registraci.
 
 ### Bez Keychainu
 
-Sestavení bez Teamu (ad-hoc, CI) Keychain chráněný daty nemá. `info`
+Sestavení bez Teamu (ad-hoc, CI) Keychain chráněný daty nemá. Na macOS
+ho má jen sestavení s vývojovým profilem — s Teamem ho zajišťuje
+`keychain-access-groups` v `Shipard-Team.entitlements`
+(`docs/development.md` → S Teamem). `info`
 funguje dál — `deviceId` se drží po dobu běhu — ale `device.register`
 vrací `INTERNAL_ERROR` se zprávou pro vývojáře
 (`docs/troubleshooting.md`).

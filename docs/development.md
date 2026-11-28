@@ -10,7 +10,8 @@ vyzkoušet proti vývojovému serveru. Konvence kódu jsou v
   macOS, iPadOS a iOS 26).
 - **Python 3** — hooky a `scripts/tasks-index.py`.
 - Pro podepsaný build a zkoušky na zařízení **Apple účet v Xcode**
-  (Xcode → Settings → Accounts) a jeho Team.
+  (Xcode → Settings → Accounts), jeho Team a certifikát
+  **Apple Development** (níže → S Teamem).
 
 Po klonu:
 
@@ -59,14 +60,39 @@ cp apple/Config/Local.example.xcconfig apple/Config/Local.xcconfig
 # do Local.xcconfig doplň:  DEVELOPMENT_TEAM = <Team ID>
 ```
 
-`Local.xcconfig` je v `.gitignore` — Team ID do gitu nepatří. Potom
-v Xcode Run, nebo:
+`Local.xcconfig` je v `.gitignore` — Team ID do gitu nepatří.
+
+**Certifikát Apple Development.** Vývojové sestavení se podepisuje
+certifikátem Apple Development: Xcode → Settings → Accounts → Manage
+Certificates → „+“ → Apple Development. **Developer ID na vývoj nestačí**
+— je pro distribuci mimo App Store a vývojový profil se k němu neváže.
+
+Potom v Xcode Run, nebo:
 
 ```bash
-xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platform=macOS' -allowProvisioningUpdates build
+xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platform=macOS' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 ```
 
-Xcode si při prvním sestavení vytvoří vývojový certifikát a profil.
+První podepsané sestavení si s účtem přihlášeným v Xcode vyžádá vývojový
+profil a **zaregistruje Mac v týmu**: `-allowProvisioningUpdates` smí
+založit certifikát a profil, registraci zařízení povoluje zvlášť
+`-allowProvisioningDeviceRegistration`. Profil pak zůstává na stroji
+a další sestavení přepínače nepotřebují. `apple/scripts/test.sh` je předává
+sám, když `Local.xcconfig` nese Team.
+
+**Keychain na macOS.** Keychain chráněný daty se váže na identifikátor
+aplikace a ten na macOS přichází jen z vývojového profilu — podpis
+certifikátem sám nestačí. Sestavení s Teamem proto používá
+`Shipard/Shipard-Team.entitlements` s `keychain-access-groups`; kvůli němu
+automatické podepisování profil přibalí. Bez Teamu zůstává
+`Shipard/Shipard.entitlements` jen se sandboxem — omezené entitlement bez
+profilu by systém při spuštění ad-hoc sestavení ukončil. Výběr je
+v `Base.xcconfig` podle `DEVELOPMENT_TEAM`. Kontrola sestavené aplikace:
+
+```bash
+codesign -d --entitlements - <cesta>/Shipard.app   # application-identifier a keychain-access-groups
+ls <cesta>/Shipard.app/Contents/embedded.provisionprofile
+```
 
 ### Zařízení
 
@@ -81,7 +107,7 @@ Všechno je v `apple/Config/*.xcconfig`, v projektu nic:
 
 | Soubor | Co nese |
 |---|---|
-| `Base.xcconfig` | bundle ID, platformy a minima, Swift, klíče Info.plist, sandbox a podpis |
+| `Base.xcconfig` | bundle ID, platformy a minima, Swift, klíče Info.plist, sandbox, podpis a výběr entitlements podle Teamu |
 | `Debug.xcconfig` | vývojové sestavení — `Info-Debug.plist` s výjimkou ATS |
 | `Release.xcconfig` | vydané sestavení — `Info.plist` bez výjimek |
 | `Tests.xcconfig` | co se liší u cíle `ShipardTests` |
@@ -98,7 +124,9 @@ Pustí `swift test` (logika v `ShipardKit`), `xcodebuild test` na macOS
 (most ve skutečném `WKWebView`) a build pro iOS bez podpisu. Souhrn —
 datum, commit, výsledek a počty každého kroku, názvy padlých testů —
 zapíše do `apple/.build/test-summary.txt`; úplné výstupy jsou
-v `apple/.build/test-logs/`. Při chybě končí nenulovým kódem.
+v `apple/.build/test-logs/`. Při chybě končí nenulovým kódem. Řádek
+`Podpis:` v souhrnu říká, jestli se stavělo s Teamem a jestli má aplikace
+vývojový profil — Team ID v souhrnu není.
 
 Jednotlivě:
 
@@ -111,7 +139,9 @@ xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platfo
 
 Testy `KeychainIdentityStore` běží v simulátoru a v sestavení podepsaném
 Teamem; v ad-hoc sestavení pro macOS se přeskočí (souhrn je uvádí jako
-přeskočené).
+přeskočené). Když `Local.xcconfig` nese Team, je přeskočení **chyba** —
+souhrn testy vyjmenuje a `test.sh` skončí nenulově
+(`troubleshooting.md` → Testy Keychainu se přeskakují).
 
 CI (`.github/workflows/apple.yml`) pouští `swift test` a build pro macOS
 a iOS bez podpisu při změně `apple/`, `testing/` nebo workflow.

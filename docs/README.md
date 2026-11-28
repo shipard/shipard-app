@@ -10,7 +10,7 @@ Kontrakt mezi webovou a nativní částí tady **není**: zdroj pravdy je
 | [`architecture.md`](architecture.md) | vrstvy aplikace, tok volání mostu, originy, adresa zdroje dat, identita zařízení a podepsaná volání, kde co v kódu je | před prací na mostu, originech nebo zařízení |
 | [`development.md`](development.md) | Xcode, Apple účet a Team, `Local.xcconfig`, zařízení a Režim pro vývojáře, hooky, testy, ruční adresa vývojového serveru | při nastavení stroje a před ručním ověřením |
 | [`release.md`](release.md) | podepisování, notarizace, aktualizace, App Store a TestFlight, tagy — kostra pro task 8 | před vydáním |
-| [`troubleshooting.md`](troubleshooting.md) | když něco nejede: Místní síť, ATS, Keychain bez Teamu, Secure Enclave v simulátoru, chybějící most | když něco nejede |
+| [`troubleshooting.md`](troubleshooting.md) | když něco nejede: Místní síť, ATS, podpisový certifikát a profil, Keychain na macOS, Secure Enclave v simulátoru, chybějící most | když něco nejede |
 
 Další místa:
 

@@ -1,6 +1,6 @@
 # Apple — Keychain v podepsaném sestavení pro macOS (#177 task 5a, oprava)
 
-**Stav:** naplánováno — oprava po ověření 5a (2026-11-28)
+**Stav:** částečně — implementováno 2026-11-28 (2 commity; příčina −34018 potvrzená, `apple/scripts/test.sh` s Teamem 22 testů bez přeskočených); zbývá běh CI po pushi
 
 > Task pro Claude Code (2 commity). Navazuje na `tasks/apple-phase1.md`.
 > Na macOS se v sestavení podepsaném Teamem testy Keychainu pořád
@@ -59,10 +59,31 @@
 
 ## Hotovo když
 
-- [ ] příčina potvrzená, `OSStatus` je v popisu prvního commitu
-- [ ] `apple/scripts/test.sh` s Teamem: `xcodebuild test` bez přeskočených
+- [x] příčina potvrzená, `OSStatus` je v popisu prvního commitu
+- [x] `apple/scripts/test.sh` s Teamem: `xcodebuild test` bez přeskočených
       testů Keychainu; log podpisu ukazuje vývojový profil
-- [ ] bez Teamu (`xcodebuild … DEVELOPMENT_TEAM=` z příkazové řádky):
+- [x] bez Teamu (`xcodebuild … DEVELOPMENT_TEAM=` z příkazové řádky):
       sestavení i testy projdou, testy Keychainu se přeskočí
-- [ ] workflow CI (bez podpisu) beze změny výsledku
-- [ ] dokumentace podle bodu 4, hlavička **Stav** a index tasků aktualizované
+- [ ] workflow CI (bez podpisu) beze změny výsledku — oba příkazy
+      z workflow lokálně projdou (bez Teamu, `CODE_SIGNING_ALLOWED=NO`);
+      běh ověří až push
+- [x] dokumentace podle bodu 4, hlavička **Stav** a index tasků aktualizované
+
+## Výsledek (2026-11-28)
+
+- **Příčina:** `SecItemAdd` i `SecItemUpdate` v sestavení podepsaném
+  certifikátem bez profilu vrací −34018 (`errSecMissingEntitlement`).
+- **Po opravě:** sestavení s Teamem nese `Shipard-Team.entitlements`,
+  přibalený profil („Mac Team Provisioning Profile: *“ — zástupný, App ID
+  v účtu nevzniká) a v podpisu `application-identifier`
+  a `keychain-access-groups`; 22 testů, žádný přeskočený.
+- **Jinak než v zadání:**
+  - registraci Macu z příkazové řádky povoluje až
+    `-allowProvisioningDeviceRegistration` (`xcodebuild -help`), ne samotné
+    `-allowProvisioningUpdates` — `test.sh` předává oba;
+  - `test.sh` je předává jen s Teamem, cesta bez Teamu je beze změny;
+  - souhrn má navíc řádek `Podpis:` (Team ano/ne, profil v aplikaci
+    ano/ne — bez Team ID);
+  - nad rámec bodu 4 jsou jednořádkové opravy v `docs/README.md`,
+    `docs/architecture.md` a `docs/release.md` (task 8: sestavení
+    Developer ID bude kvůli `keychain-access-groups` potřebovat profil).

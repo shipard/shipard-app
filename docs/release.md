@@ -22,7 +22,8 @@ Vydání — archiv, notarizaci, nahrání do App Store Connect a tagy — děl�
   v App Store Connect, položky Keychainu (klíče zařízení) a kontejner
   sandboxu.
 - macOS: **App Sandbox a hardened runtime** jsou zapnuté od začátku
-  (`apple/Shipard/Shipard.entitlements`, `Base.xcconfig`).
+  (`apple/Shipard/Shipard.entitlements`, s Teamem
+  `Shipard-Team.entitlements`; `Base.xcconfig`).
 - **Release nemá ruční adresy ani výjimku ATS** — hlídá to `#if DEBUG`
   a samostatný `Info-Debug.plist`.
 
@@ -31,7 +32,7 @@ Vydání — archiv, notarizaci, nahrání do App Store Connect a tagy — děl�
 | Téma | Co je potřeba |
 |---|---|
 | Přepnutí hostingu | `apple/Shipard/Resources/hostings.json`: z testovacího `home.shpd.dev` / `shpd.dev` na `shipard.app` (#177 D37) |
-| macOS mimo App Store | Developer ID, notarizace, sešití lístku, způsob aktualizací |
+| macOS mimo App Store | Developer ID, notarizace, sešití lístku, způsob aktualizací; kvůli `keychain-access-groups` (`Shipard-Team.entitlements`) i profil Developer ID |
 | App Store a TestFlight | záznam v App Store Connect, popis oprávnění Místní síť, kontrola soukromí, nahrání sestavení |
 | Číslo sestavení | automatické místo ručního v `Version.xcconfig` (#177 U50) |
 | Ikona aplikace | `Assets.xcassets/AppIcon` je zatím prázdná |

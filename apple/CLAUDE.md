@@ -15,7 +15,8 @@ apple/
 │   ├── Web/                 #   WKWebView, delegáti, handler zpráv mostu
 │   ├── Screens/             #   Nastavení, chyba načtení, tlačítko nabídky
 │   ├── Resources/           #   hostings.json, Assets, Info.plist, Info-Debug.plist
-│   └── Shipard.entitlements #   macOS: sandbox
+│   ├── Shipard.entitlements #   macOS bez Teamu (ad-hoc): sandbox
+│   └── Shipard-Team.entitlements #  macOS s Teamem: sandbox + keychain-access-groups
 ├── ShipardTests/            # xcodebuild test — most ve skutečném WKWebView, Keychain
 ├── ShipardKit/              # Swift package — veškerá logika
 │   ├── Sources/ShipardKit/  #   App/, Origins/, Bridge/, Device/, Server/, Resources/bridge.js
@@ -38,11 +39,19 @@ apple/
 - **Projekt se ručně mění jen kvůli cílům.** Složky `Shipard/`,
   `ShipardTests/` a `Config/` jsou synchronizované — nový soubor stačí
   uložit na disk. Výjimky z členství v cíli (`Info.plist`,
-  `Info-Debug.plist`, `Shipard.entitlements`) jsou v `project.pbxproj`.
+  `Info-Debug.plist`, `Shipard.entitlements`, `Shipard-Team.entitlements`)
+  jsou v `project.pbxproj`.
 - **Nastavení sestavení jen v xcconfig**, ne v projektu. `Base.xcconfig`
   je společný, `Debug.xcconfig` a `Release.xcconfig` ho vkládají,
   `Tests.xcconfig` přepisuje, co se liší u testů. Team ID jen v negitovaném
   `Config/Local.xcconfig`.
+- **Omezená entitlements jen v sestavení s Teamem.** Entitlement, které
+  musí povolit vývojový profil (`keychain-access-groups` a každé další
+  takové), patří jen do `Shipard-Team.entitlements` — bez profilu by
+  systém ad-hoc sestavení při spuštění ukončil. Co profil nepotřebuje
+  (sandbox, síť, soubory), se píše do **obou** souborů. Výběr souboru je
+  v `Base.xcconfig` podle `DEVELOPMENT_TEAM`; bez Teamu (CI, čistý klon)
+  se nic z toho neuplatní.
 - **Bundle ID `app.shipard.client` se nemění** — váže se na něj App Store
   Connect, položky Keychainu (klíče zařízení) a kontejner sandboxu.
 - **Verze a číslo sestavení** jsou v `Config/Version.xcconfig`; čte je
@@ -71,8 +80,9 @@ apple/
 - **`ShipardTests`** jsou hostované aplikací: obálka `bridge.js`, handler
   zpráv a nativní kontrola původu ve skutečném `WKWebView` (stránky
   z řetězce, bez sítě) a `KeychainIdentityStore`. Keychain funguje
-  v simulátoru a v sestavení podepsaném Teamem; v ad-hoc sestavení pro
-  macOS se jeho testy přeskočí.
+  v simulátoru a v sestavení podepsaném Teamem (vývojový profil); v ad-hoc
+  sestavení pro macOS se jeho testy přeskočí. S Teamem je přeskočení
+  chyba — `scripts/test.sh` skončí nenulově.
 - Testy nesahají na síť, na Keychain aplikace ani na její nastavení —
   `AppModel` dostane vlastní `UserDefaults`, dočasné úložiště WebView
   a službu zařízení s identitami v paměti.
@@ -94,8 +104,9 @@ xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'generi
 # hostované testy v simulátoru (včetně Keychainu)
 xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platform=iOS Simulator,name=iPhone 17' test
 
-# podepsaný build — potřebuje Config/Local.xcconfig s Team ID
-xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platform=macOS' -allowProvisioningUpdates build
+# podepsaný build — potřebuje Config/Local.xcconfig s Team ID; přepínače
+# vyžádají certifikát a vývojový profil a zaregistrují Mac v týmu
+xcodebuild -project apple/Shipard.xcodeproj -scheme Shipard -destination 'platform=macOS' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 ```
 
 Archiv, notarizaci, nahrání do App Store Connect a tagy `apple-v…` dělá

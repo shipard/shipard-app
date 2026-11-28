@@ -15,7 +15,7 @@ a rozhodnutí. Když se task a kód rozejdou, věř kódu.
 
 ## Stav
 
-Celkem 2 tasků: **naplánováno** 1 · **částečně** 1.
+Celkem 2 tasků: **částečně** 2.
 
 Zdroj pravdy je řádek `**Stav:**` v hlavičce každého tasku; tato
 tabulka je generovaná (`scripts/tasks-index.py`). Hotové tasky se
@@ -23,7 +23,7 @@ nevypisují — níže je jen to, co není dokončené.
 
 | Task | Stav | Poznámka |
 |------|------|----------|
-| `apple-keychain-signing.md` | naplánováno | oprava po ověření 5a (2026-11-28) |
+| `apple-keychain-signing.md` | částečně | implementováno 2026-11-28 (2 commity; příčina −34018 potvrzená, `apple/scripts/test.sh` s Teamem 22 testů bez přeskočených); zbývá běh CI po pushi |
 | `apple-phase1.md` | částečně | implementováno 2026-11-28 (6 commitů, `apple/scripts/test.sh` prochází); zbývá ruční ověření člověkem na Macu, iPadu a iPhonu (Hotovo když) a první běh CI po pushi |
 
 <!-- STAV:END -->
