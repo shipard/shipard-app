@@ -5,8 +5,10 @@ import Testing
 @testable import Shipard
 
 /// Keychain potřebuje identitu aplikace: v simulátoru a v sestavení podepsaném
-/// Teamem funguje, v ad-hoc sestavení pro macOS (CI, čistý klon) ne — tam se
-/// testy přeskočí (docs/troubleshooting.md).
+/// Teamem (vývojový profil) funguje, v ad-hoc sestavení pro macOS (CI, čistý
+/// klon) ne — tam se testy přeskočí (docs/troubleshooting.md). S Teamem bere
+/// `scripts/test.sh` přeskočení jako chybu; pozná ho podle důvodu, který
+/// začíná „Keychain“.
 private enum KeychainProbe {
     static let isAvailable: Bool = {
         let store = KeychainIdentityStore(service: "app.shipard.client.tests.probe")

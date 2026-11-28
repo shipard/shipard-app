@@ -31,6 +31,7 @@
 			membershipExceptions = (
 				"Resources/Info-Debug.plist",
 				Resources/Info.plist,
+				"Shipard-Team.entitlements",
 				Shipard.entitlements,
 			);
 			target = 5A0000000000000000000A01 /* Shipard */;

@@ -58,15 +58,23 @@ ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
 // --- Podpis a sandbox (#177 D40) --------------------------------------------
 
 // macOS: App Sandbox (entitlements) a hardened runtime od prvního commitu.
-CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = Shipard/Shipard.entitlements
 ENABLE_HARDENED_RUNTIME = YES
 
 // Team ID patří jen do negitovaného Local.xcconfig. Bez Teamu se staví ad-hoc
-// (macOS) nebo bez podpisu (CI) — Keychain pak v běžící aplikaci nemusí
-// fungovat (docs/troubleshooting.md).
+// (macOS) nebo bez podpisu (CI) — Keychain pak v běžící aplikaci nefunguje
+// (docs/troubleshooting.md).
 CODE_SIGN_STYLE = Automatic
 DEVELOPMENT_TEAM =
 SHIPARD_SIGN_IDENTITY_NONE = -
 CODE_SIGN_IDENTITY = $(SHIPARD_SIGN_IDENTITY_$(DEVELOPMENT_TEAM:default=NONE):default=Apple Development)
+
+// macOS: entitlements podle Teamu, stejným vzorem jako identita podpisu.
+// S Teamem nese sestavení navíc keychain-access-groups — omezené entitlement,
+// kvůli kterému automatické podepisování vytvoří vývojový profil
+// s identifikátorem aplikace; bez něj Keychain chráněný daty zápis odmítne
+// (−34018). Bez Teamu profil není a systém by aplikaci s omezeným entitlement
+// při spuštění ukončil, proto ad-hoc sestavení zůstává jen u sandboxu.
+SHIPARD_ENTITLEMENTS_NONE = Shipard/Shipard.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = $(SHIPARD_ENTITLEMENTS_$(DEVELOPMENT_TEAM:default=NONE):default=Shipard/Shipard-Team.entitlements)
 
 #include? "Local.xcconfig"
