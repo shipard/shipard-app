@@ -1,0 +1,5 @@
+// Verze a číslo sestavení aplikace (#177 U50). Totéž ukazuje O aplikaci
+// i `info.app` mostu. Automatické číslo sestavení přinese task 8.
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

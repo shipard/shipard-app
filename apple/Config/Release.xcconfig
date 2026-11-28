@@ -1,0 +1,11 @@
+// Vydané sestavení: bez ručních adres a bez výjimek ATS (#177 D37).
+
+#include "Base.xcconfig"
+
+INFOPLIST_FILE = Shipard/Resources/Info.plist
+
+SWIFT_COMPILATION_MODE = wholemodule
+SWIFT_OPTIMIZATION_LEVEL = -O
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+ENABLE_NS_ASSERTIONS = NO
+VALIDATE_PRODUCT = YES

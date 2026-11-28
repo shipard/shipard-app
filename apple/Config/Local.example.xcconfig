@@ -1,0 +1,4 @@
+// Zkopíruj do Local.xcconfig (je v .gitignore) a doplň Team ID svého
+// vývojářského účtu — Xcode → Settings → Accounts. Team ID do gitu nepatří.
+
+DEVELOPMENT_TEAM =

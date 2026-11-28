@@ -1,0 +1,13 @@
+// Cíl ShipardTests — testy mostu ve skutečném WKWebView, hostované aplikací.
+// Přepisuje jen to, co se od aplikace liší.
+
+PRODUCT_BUNDLE_IDENTIFIER = app.shipard.client.tests
+
+INFOPLIST_FILE =
+CODE_SIGN_ENTITLEMENTS =
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] =
+ASSETCATALOG_COMPILER_APPICON_NAME =
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME =
+
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/Shipard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Shipard
+BUNDLE_LOADER = $(TEST_HOST)

@@ -1,0 +1,5 @@
+{
+  "hostings": [
+    { "portal": "https://home.shpd.dev/", "baseDomain": "shpd.dev" }
+  ]
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+	Vývojové sestavení (Debug). Výjimka ATS je tu kvůli ručním adresám
+	vývojového serveru (http://<IP>/, #177 D37) — které adresy smí hlavní
+	rámec a most, hlídá OriginPolicy. Vydané sestavení používá Info.plist
+	bez výjimek.
+-->
+<dict>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

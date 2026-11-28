@@ -1,0 +1,14 @@
+// Vývojové sestavení: ruční adresy vývojového serveru (#177 D37) a kvůli
+// nim výjimka ATS v Info-Debug.plist.
+
+#include "Base.xcconfig"
+
+INFOPLIST_FILE = Shipard/Resources/Info-Debug.plist
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) DEBUG
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+GCC_OPTIMIZATION_LEVEL = 0
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) DEBUG=1
+DEBUG_INFORMATION_FORMAT = dwarf
+ONLY_ACTIVE_ARCH = YES
+ENABLE_TESTABILITY = YES

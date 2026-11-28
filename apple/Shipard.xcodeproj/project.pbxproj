@@ -1,0 +1,324 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		5A0000000000000000000B01 /* ShipardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000C01 /* ShipardKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5A0000000000000000000D01 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A0000000000000000000A01;
+			remoteInfo = Shipard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		5A0000000000000000000F01 /* Shipard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shipard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A0000000000000000000F02 /* ShipardTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShipardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		5A0000000000000000000E01 /* Exceptions for "Shipard" folder in "Shipard" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Resources/Info-Debug.plist",
+				Resources/Info.plist,
+				Shipard.entitlements,
+			);
+			target = 5A0000000000000000000A01 /* Shipard */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		5A0000000000000000000101 /* Shipard */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A0000000000000000000E01 /* Exceptions for "Shipard" folder in "Shipard" target */,
+			);
+			path = Shipard;
+			sourceTree = "<group>";
+		};
+		5A0000000000000000000102 /* ShipardTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShipardTests;
+			sourceTree = "<group>";
+		};
+		5A0000000000000000000103 /* Config */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5A0000000000000000000201 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A0000000000000000000B01 /* ShipardKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A0000000000000000000202 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5A0000000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				5A0000000000000000000101 /* Shipard */,
+				5A0000000000000000000102 /* ShipardTests */,
+				5A0000000000000000000103 /* Config */,
+				5A0000000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5A0000000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5A0000000000000000000F01 /* Shipard.app */,
+				5A0000000000000000000F02 /* ShipardTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5A0000000000000000000A01 /* Shipard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A0000000000000000000402 /* Build configuration list for PBXNativeTarget "Shipard" */;
+			buildPhases = (
+				5A0000000000000000000301 /* Sources */,
+				5A0000000000000000000201 /* Frameworks */,
+				5A0000000000000000000311 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A0000000000000000000101 /* Shipard */,
+			);
+			name = Shipard;
+			packageProductDependencies = (
+				5A0000000000000000000C01 /* ShipardKit */,
+			);
+			productName = Shipard;
+			productReference = 5A0000000000000000000F01 /* Shipard.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5A0000000000000000000A02 /* ShipardTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A0000000000000000000403 /* Build configuration list for PBXNativeTarget "ShipardTests" */;
+			buildPhases = (
+				5A0000000000000000000302 /* Sources */,
+				5A0000000000000000000202 /* Frameworks */,
+				5A0000000000000000000312 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A0000000000000000000D02 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5A0000000000000000000102 /* ShipardTests */,
+			);
+			name = ShipardTests;
+			packageProductDependencies = (
+			);
+			productName = ShipardTests;
+			productReference = 5A0000000000000000000F02 /* ShipardTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5A0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					5A0000000000000000000A01 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					5A0000000000000000000A02 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 5A0000000000000000000A01;
+					};
+				};
+			};
+			buildConfigurationList = 5A0000000000000000000401 /* Build configuration list for PBXProject "Shipard" */;
+			developmentRegion = cs;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				cs,
+				Base,
+			);
+			mainGroup = 5A0000000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A0000000000000000000C02 /* XCLocalSwiftPackageReference "ShipardKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A0000000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5A0000000000000000000A01 /* Shipard */,
+				5A0000000000000000000A02 /* ShipardTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5A0000000000000000000311 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A0000000000000000000312 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5A0000000000000000000301 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A0000000000000000000302 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5A0000000000000000000D02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A0000000000000000000A01 /* Shipard */;
+			targetProxy = 5A0000000000000000000D01 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5A0000000000000000000501 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 5A0000000000000000000103 /* Config */;
+			baseConfigurationReferenceRelativePath = Debug.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		5A0000000000000000000502 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 5A0000000000000000000103 /* Config */;
+			baseConfigurationReferenceRelativePath = Release.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		5A0000000000000000000503 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		5A0000000000000000000504 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		5A0000000000000000000505 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 5A0000000000000000000103 /* Config */;
+			baseConfigurationReferenceRelativePath = Tests.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		5A0000000000000000000506 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 5A0000000000000000000103 /* Config */;
+			baseConfigurationReferenceRelativePath = Tests.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5A0000000000000000000401 /* Build configuration list for PBXProject "Shipard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A0000000000000000000501 /* Debug */,
+				5A0000000000000000000502 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A0000000000000000000402 /* Build configuration list for PBXNativeTarget "Shipard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A0000000000000000000503 /* Debug */,
+				5A0000000000000000000504 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A0000000000000000000403 /* Build configuration list for PBXNativeTarget "ShipardTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A0000000000000000000505 /* Debug */,
+				5A0000000000000000000506 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5A0000000000000000000C02 /* XCLocalSwiftPackageReference "ShipardKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ShipardKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5A0000000000000000000C01 /* ShipardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipardKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5A0000000000000000000001 /* Project object */;
+}

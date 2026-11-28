@@ -1,0 +1,72 @@
+// Společné nastavení sestavení. Nastavení jsou jen v xcconfig, ne v projektu
+// (apple/CLAUDE.md). Debug.xcconfig a Release.xcconfig tento soubor vkládají.
+
+#include "Version.xcconfig"
+
+// --- Produkt ---------------------------------------------------------------
+
+// Bundle ID je trvalý: váže se na něj záznam v App Store Connect, položky
+// Keychainu (klíče zařízení) a na macOS kontejner sandboxu. Neměnit.
+PRODUCT_BUNDLE_IDENTIFIER = app.shipard.client
+PRODUCT_NAME = $(TARGET_NAME)
+
+// --- Platformy (#177 D35, D36, D41) ----------------------------------------
+
+// Jeden cíl pro Mac, iPad a iPhone; nativní macOS, ne Catalyst.
+SDKROOT = auto
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx
+TARGETED_DEVICE_FAMILY = 1,2
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+
+// Aktuální hlavní verze systému a jedna předchozí.
+MACOSX_DEPLOYMENT_TARGET = 26.0
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+
+// --- Swift -----------------------------------------------------------------
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_EMIT_LOC_STRINGS = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+ALWAYS_SEARCH_USER_PATHS = NO
+CLANG_ENABLE_MODULES = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = NO
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = $(inherited) @executable_path/../Frameworks
+
+// --- Info.plist ------------------------------------------------------------
+
+// Klíče jsou tady; soubor v INFOPLIST_FILE (podle konfigurace) nese jen to,
+// co tímto způsobem zapsat nejde — ve vývojovém sestavení výjimku ATS.
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = Shipard
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.business
+INFOPLIST_KEY_NSHumanReadableCopyright = © Shipard
+INFOPLIST_KEY_NSLocalNetworkUsageDescription = Shipard se připojuje k vývojovému serveru a k tiskárnám v místní síti.
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+
+// --- Podpis a sandbox (#177 D40) --------------------------------------------
+
+// macOS: App Sandbox (entitlements) a hardened runtime od prvního commitu.
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = Shipard/Shipard.entitlements
+ENABLE_HARDENED_RUNTIME = YES
+
+// Team ID patří jen do negitovaného Local.xcconfig. Bez Teamu se staví ad-hoc
+// (macOS) nebo bez podpisu (CI) — Keychain pak v běžící aplikaci nemusí
+// fungovat (docs/troubleshooting.md).
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+SHIPARD_SIGN_IDENTITY_NONE = -
+CODE_SIGN_IDENTITY = $(SHIPARD_SIGN_IDENTITY_$(DEVELOPMENT_TEAM:default=NONE):default=Apple Development)
+
+#include? "Local.xcconfig"
