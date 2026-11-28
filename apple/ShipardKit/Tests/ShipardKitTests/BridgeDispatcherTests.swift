@@ -198,7 +198,7 @@ struct DataSourceAddressTests {
     func idInPath() {
         #expect(resolve("http://10.0.0.5/test-test-test-test/app/") == "http://10.0.0.5/test-test-test-test/api/v1")
         #expect(resolve("http://10.0.0.5/test-test-test-test/app/#/docs?x=1") == "http://10.0.0.5/test-test-test-test/api/v1")
-        #expect(resolve("https://dev.example.com:8443/ab12-cd34-ef56-gh78/app/") == "https://dev.example.com:8443/ab12-cd34-ef56-gh78/api/v1")
+        #expect(resolve("https://dev.example.com:8443/abcd-efgh-ijkl-mnop/app/") == "https://dev.example.com:8443/abcd-efgh-ijkl-mnop/api/v1")
         // Stejné pravidlo jako config.js: ID v cestě vyhraje i na hostingu.
         #expect(resolve("https://firma.shpd.dev/test-test-test-test/app/") == "https://firma.shpd.dev/test-test-test-test/api/v1")
     }
