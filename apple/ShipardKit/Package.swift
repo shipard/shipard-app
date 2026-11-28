@@ -18,6 +18,8 @@ let package = Package(
             name: "ShipardKit",
             resources: [.copy("Resources/bridge.js")]
         ),
+        // Generátor fixture podpisu pro server (#177 U48) — viz testing/fixtures/devices/.
+        .executableTarget(name: "make-device-fixture", dependencies: ["ShipardKit"]),
         .testTarget(name: "ShipardKitTests", dependencies: ["ShipardKit"]),
     ]
 )
