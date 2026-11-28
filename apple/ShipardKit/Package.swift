@@ -14,7 +14,10 @@ let package = Package(
         .library(name: "ShipardKit", targets: ["ShipardKit"]),
     ],
     targets: [
-        .target(name: "ShipardKit"),
+        .target(
+            name: "ShipardKit",
+            resources: [.copy("Resources/bridge.js")]
+        ),
         .testTarget(name: "ShipardKitTests", dependencies: ["ShipardKit"]),
     ]
 )

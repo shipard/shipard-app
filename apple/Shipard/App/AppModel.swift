@@ -3,6 +3,10 @@ import Observation
 import ShipardKit
 import WebKit
 
+#if !os(macOS)
+import UIKit
+#endif
+
 /// Kam se má otevřít nové okno prohlížeče.
 enum BrowserRoute: Codable, Hashable, Sendable {
     /// Okno, které si vyžádala stránka (`window.open`); WebView už existuje.
@@ -32,6 +36,7 @@ final class AppModel {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var pendingPopups: [UUID: BrowserModel] = [:]
+    @ObservationIgnored private var bridgeHandler: BridgeMessageHandler?
 
     private enum Key {
         static let personalProfile = "personalProfileID"
@@ -39,7 +44,8 @@ final class AppModel {
         static let manualAddresses = "manualAddresses"
     }
 
-    init(bundle: Bundle = .main, defaults: UserDefaults = .standard) {
+    /// - Parameter dataStore: jen pro testy; aplikace používá úložiště osobního profilu.
+    init(bundle: Bundle = .main, defaults: UserDefaults = .standard, dataStore: WKWebsiteDataStore? = nil) {
         self.defaults = defaults
         self.version = AppVersion(bundle: bundle)
 
@@ -53,13 +59,20 @@ final class AppModel {
         }
         self.hostings = hostings
         self.policy = OriginPolicy(hostings: hostings)
-        self.dataStore = WKWebsiteDataStore(forIdentifier: Self.personalProfileID(in: defaults))
+        self.dataStore = dataStore ?? WKWebsiteDataStore(forIdentifier: Self.personalProfileID(in: defaults))
 
         #if DEBUG
         self.manualAddresses = (defaults.stringArray(forKey: Key.manualAddresses) ?? [])
             .compactMap { try? ManualAddress.parse($0).get() }
-        rebuildPolicy()
+        self.policy = OriginPolicy(hostings: hostings, manualOrigins: manualAddresses.map(\.origin))
         #endif
+
+        installBridge()
+    }
+
+    /// UUID osobního profilu WebView (#177 U47).
+    var personalProfileID: UUID {
+        Self.personalProfileID(in: defaults)
     }
 
     /// UUID osobního profilu vzniká při prvním spuštění.
@@ -70,6 +83,43 @@ final class AppModel {
         let id = UUID()
         defaults.set(id.uuidString, forKey: Key.personalProfile)
         return id
+    }
+
+    // MARK: - Most
+
+    /// Platforma pro `info` (kontrakt §3.1); iPad od iPhonu rozliší jen UIKit.
+    private static var platform: DevicePlatform {
+        #if os(macOS)
+        .macos
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? .ipados : .ios
+        #endif
+    }
+
+    /// Handler zpráv a obálka `window.shipardNative` pro všechna WebView.
+    private func installBridge() {
+        let dispatcher = BridgeDispatcher(environment: .current(version: version, platform: Self.platform))
+        let handler = BridgeMessageHandler(dispatcher: dispatcher) { [weak self] in
+            // Bez modelu aplikace není povolený žádný origin.
+            self?.policy ?? OriginPolicy(hostings: [])
+        }
+        bridgeHandler = handler
+        contentController.addScriptMessageHandler(handler, contentWorld: .page, name: BridgeScript.handlerName)
+        installBridgeScript()
+    }
+
+    /// Obálka nese seznam povolených originů — po jeho změně se vkládá znovu.
+    /// Už načtené stránky ji dostanou po novém načtení; nativní kontrola původu
+    /// platí hned.
+    private func installBridgeScript() {
+        contentController.removeAllUserScripts()
+        guard let source = try? BridgeScript.source(policy: policy) else {
+            assertionFailure("bridge.js is missing from ShipardKit resources")
+            return
+        }
+        contentController.addUserScript(
+            WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)
+        )
     }
 
     // MARK: - WebView
@@ -137,6 +187,7 @@ final class AppModel {
 
     private func rebuildPolicy() {
         policy = OriginPolicy(hostings: hostings, manualOrigins: manualAddresses.map(\.origin))
+        installBridgeScript()
     }
     #endif
 }
