@@ -1,6 +1,6 @@
 # Apple — fáze 1: kostra aplikace, most a identita zařízení (#177 task 5a)
 
-**Stav:** částečně — implementováno 2026-11-28 (6 commitů, `apple/scripts/test.sh` prochází); zbývá ruční ověření člověkem na Macu, iPadu a iPhonu (Hotovo když) a první běh CI po pushi
+**Stav:** hotovo — implementováno 2026-11-28 (6 commitů), CI po pushi zelené; ruční ověření na Macu, iPadu a iPhonu prošlo 2026-11-29 (`docs/manual-testing.md`); Keychain na macOS doladil `tasks/apple-keychain-signing.md`
 
 > Task pro Claude Code (6 commitů). Design: issue shipard#177. **První task
 > tohoto repa** — staví kostru podle `shipard:docs/services.md` §11a
@@ -412,20 +412,20 @@ Z adresy stránky volajícího hlavního rámce, stejně jako `config.js`:
 ## Hotovo když
 
 - [x] `apple/scripts/test.sh` projde a zapíše souhrn; workflow CI existuje
-      (běh ověří až push)
-- [ ] (člověk) na Macu se aplikace otevře na portálu `home.shpd.dev`;
+      a po pushi prošel (2026-11-28)
+- [x] (člověk) na Macu se aplikace otevře na portálu `home.shpd.dev`;
       odkaz mimo povolené originy otevře prohlížeč; nové okno z povoleného
       originu má most; stažená příloha jde uložit
-- [ ] (člověk) Debug: ruční adresa vývojového serveru (`http://<IP>/`)
+- [x] (člověk) Debug: ruční adresa vývojového serveru (`http://<IP>/`)
       funguje; Release ruční adresy ani výjimku ATS nemá
-- [ ] (člověk) na volném zdroji dat vývojového serveru na Macu: stránka
+- [x] (člověk) na volném zdroji dat vývojového serveru na Macu: stránka
       Most v `/_dev/` ukáže skutečný most, ne simulaci; Nastavení →
       Zařízení → Toto zařízení → Registrovat → záznam s platformou
       `macos`, `keyStorage` `secureEnclave` a verzí aplikace;
       Synchronizovat projde; Zneplatnit → `device.sync` vrátí
       `DEVICE_REVOKED` a identita zmizí z Nastavení; nová registrace =
       nové `deviceId`
-- [ ] (člověk) totéž na iPadu (`ipados`) a na iPhonu (`ios`, po
+- [x] (člověk) totéž na iPadu (`ipados`) a na iPhonu (`ios`, po
       `shipard:tasks/native-app-prep.md`) na skutečném zařízení;
       v simulátoru `keyStorage` `keychain`
 - [x] O aplikaci ukazuje verzi a číslo sestavení shodné s `info.app`

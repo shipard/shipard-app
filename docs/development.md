@@ -148,6 +148,10 @@ a iOS bez podpisu při změně `apple/`, `testing/` nebo workflow.
 
 ## 4. Ruční ověření proti vývojovému serveru
 
+Podrobný postup krok za krokem — spuštění v Xcode, Web Inspector, hosting,
+Release, iPad a iPhone a tabulka výsledků — je v
+[`manual-testing.md`](manual-testing.md). Tady jen shrnutí.
+
 **Jen na volném zdroji dat** (třída `free` podle `shpd-server ds-list`
 na vývojovém serveru). Registrace zařízení je zápis do zdroje dat.
 

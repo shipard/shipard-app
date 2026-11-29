@@ -46,6 +46,7 @@ Tady se kontrakt nekopíruje a nemění.
 | `docs/README.md` | index dokumentace |
 | `docs/architecture.md` | vrstvy aplikace, tok volání mostu, originy, identita zařízení |
 | `docs/development.md` | Xcode, Team a podepisování, `Local.xcconfig`, zařízení, testy |
+| `docs/manual-testing.md` | ruční ověření krok za krokem (Xcode, zařízení, Release) |
 | `docs/release.md` | podepisování, notarizace, aktualizace, App Store (task 8) |
 | `docs/troubleshooting.md` | když něco nejede |
 | `testing/README.md` | co je společné pro platformy — fixtures podpisu zařízení |
